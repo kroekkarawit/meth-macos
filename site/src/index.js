@@ -8,7 +8,11 @@
 //   /appcast.xml   Sparkle feed (cached copy of the latest release's appcast.xml)
 //   /latest.json   {"version","build","dmg","zip","notes"} for scripts
 //   /icon.png      app icon
+//   /app.js        the landing page's preview script
 // No cookies, no analytics, no state.
+
+import { renderPage } from "./page.js";
+import { CLIENT_JS } from "./client.js";
 
 const FEED_TTL = 300; // seconds
 
@@ -40,6 +44,8 @@ export default {
           if (!l) return json({ error: "no_release" }, 404);
           return json(l);
         }
+        case "/app.js":
+          return script();
         case "/icon.png":
           return proxy(`https://raw.githubusercontent.com/${repo}/main/docs/assets/logo.png`, "image/png", ctx);
         case "/robots.txt":
@@ -115,75 +121,16 @@ function json(obj, status = 200) {
   });
 }
 
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
 
 function page(l) {
-  const repoURL = "https://github.com/kroekkarawit/meth-macos";
-  const cta = l
-    ? `<a class="btn" href="/download">Download Meth ${esc(l.version)}</a>
-       <p class="meta">Free · macOS 14 Sonoma or later · Apple silicon &amp; Intel · <a href="${esc(l.notes)}">Release notes</a></p>`
-    : `<span class="btn disabled">Coming soon</span>
-       <p class="meta">The first release is on its way. <a href="${repoURL}">Watch it on GitHub</a>.</p>`;
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meth — Keep your Mac high. Never asleep.</title>
-<meta name="description" content="A tiny native macOS menu bar app and CLI that keeps your Mac awake. For humans and AI agents.">
-<link rel="icon" href="/icon.png">
-<style>
-  :root { --bg:#fbfbfd; --fg:#1d1d1f; --muted:#6e6e73; --card:#fff; --line:#d2d2d7; --accent:#0071e3; --code:#f5f5f7; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#000; --fg:#f5f5f7; --muted:#a1a1a6; --card:#1c1c1e; --line:#38383a; --accent:#2997ff; --code:#1c1c1e; } }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width: 980px; margin: 0 auto; padding: 72px 22px 48px; }
-  .hero { text-align:center; }
-  .hero img { width:128px; height:128px; filter: drop-shadow(0 10px 24px rgba(0,0,0,.18)); }
-  h1 { font-size: clamp(40px, 7vw, 64px); line-height:1.05; letter-spacing:-.02em; margin: 20px 0 8px; font-weight:700; }
-  .tag { font-size: clamp(21px, 3vw, 28px); color: var(--muted); margin:0 0 32px; font-weight:500; }
-  .btn { display:inline-block; background:var(--accent); color:#fff; text-decoration:none; padding:12px 26px; border-radius:980px; font-size:17px; font-weight:500; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.disabled { background: var(--line); color: var(--muted); }
-  .meta { color:var(--muted); font-size:14px; margin-top:14px; }
-  a { color: var(--accent); }
-  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin: 64px 0; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; }
-  .card h3 { margin:0 0 6px; font-size:19px; }
-  .card p { margin:0; color:var(--muted); font-size:15px; }
-  h2 { font-size: 32px; letter-spacing:-.01em; margin: 0 0 16px; text-align:center; }
-  pre { background:var(--code); border:1px solid var(--line); border-radius:14px; padding:18px 20px; overflow:auto; font:14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
-  .note { color:var(--muted); font-size:13px; text-align:center; margin-top:56px; }
-</style>
-</head>
-<body>
-<main>
-  <section class="hero">
-    <img src="/icon.png" alt="Meth app icon" width="128" height="128">
-    <h1>Meth</h1>
-    <p class="tag">Keep your Mac high. Never asleep.</p>
-    ${cta}
-  </section>
+  return new Response(renderPage(l), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", ...SECURITY_HEADERS } });
+}
 
-  <section class="grid">
-    <div class="card"><h3>Bump</h3><p>Keeps the Mac awake. The display can still sleep.</p></div>
-    <div class="card"><h3>High</h3><p>Keeps the Mac and the display awake.</p></div>
-    <div class="card"><h3>Overdose</h3><p>Even with the lid closed. Time-limited, and always restored.</p></div>
-    <div class="card"><h3>Sober</h3><p>Back to normal sleep in one click.</p></div>
-  </section>
-
-  <h2>Made for scripts and AI agents</h2>
-  <pre>meth high --for 2h            # keep awake for two hours
-meth bump --while-pid $$       # until this shell exits
-meth high --until 18:00
-meth extend 30m
-meth status --json             # stable schema, documented exit codes
-meth sober</pre>
-
-  <p class="note">Open source (MIT) on <a href="${repoURL}">GitHub</a>. Signed with Developer ID and notarized by Apple.<br>
-  Parody notice: the names joke about macOS power management. Meth has nothing to do with drugs.</p>
-</main>
-</body>
-</html>`;
-  return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" } });
+function script() {
+  return new Response(CLIENT_JS, { headers: { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=300", "X-Content-Type-Options": "nosniff" } });
 }
