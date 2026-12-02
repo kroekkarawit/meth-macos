@@ -101,7 +101,7 @@ export function renderPage(l) {
 
   <figure class="stage" aria-label="Animated preview of the four modes">
     <div class="ring" data-hero>
-      <div class="glyph" data-glyph>${syringeSVG(h.fill, h.ink, h.liquid, 1.25)}</div>
+      <div class="glyph" data-glyph>${syringeSVG(h.fill, h.ink, h.liquid, 0.55)}</div>
     </div>
     <div class="call call-l"><span>Your Mac</span><b data-k="mac">${h.mac}</b></div>
     <div class="call call-r"><span>Display</span><b data-k="display">${h.display}</b></div>
@@ -123,12 +123,16 @@ export function renderPage(l) {
       <div class="mb-l"><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span><span>Help</span></div>
       <div class="mb-r">${barItem("high", "1:42", "live")}${icon("wifi")}${icon("search")}<span class="mb-batt">${icon("battery")}</span><span>Wed 9:41</span></div>
     </div>
-    <div class="zoom">
-      <div class="z"><div class="zi">${barItem("sober", "")}</div><p><b>Sober</b>Grey and empty. Sleeps as usual.</p></div>
-      <div class="z"><div class="zi">${barItem("bump", "45m")}</div><p><b>Bump</b>Part full. The Mac stays awake.</p></div>
-      <div class="z"><div class="zi">${barItem("high", "2:00")}</div><p><b>High</b>Full. The screen stays on, too.</p></div>
-      <div class="z"><div class="zi">${barItem("overdose", "12m")}</div><p><b>Overdose</b>Orange. Even with the lid closed.</p></div>
+    <div class="loupe" aria-hidden="true">
+      ${barItem("high", "1:42", "live lg")}${icon("wifi", "lg-ic")}${icon("search", "lg-ic hide-s")}<span class="lg-batt">${icon("battery")}</span><span class="lg-clock hide-s">Wed 9:41</span>
     </div>
+    <p class="wall-cap">Lives next to Wi-Fi and the clock. No Dock icon, no window.</p>
+  </div>
+  <div class="states">
+    <div class="st reveal"><div class="st-bar">${barItem("sober", "", "md")}</div><h3>Sober</h3><p>Grey and empty. Your Mac sleeps as usual.</p></div>
+    <div class="st reveal"><div class="st-bar">${barItem("bump", "45m", "md")}</div><h3>Bump</h3><p>Part full. The Mac stays awake.</p></div>
+    <div class="st reveal"><div class="st-bar">${barItem("high", "2:00", "md")}</div><h3>High</h3><p>Full. The screen stays on, too.</p></div>
+    <div class="st reveal"><div class="st-bar">${barItem("overdose", "12m", "md")}</div><h3>Overdose</h3><p>Orange. Even with the lid closed.</p></div>
   </div>
 </section>
 
@@ -312,7 +316,7 @@ h3{font-size:21px;line-height:1.2;letter-spacing:-.02em}
   background:radial-gradient(closest-side,rgba(0,113,227,.07),rgba(0,113,227,0) 72%);display:grid;place-items:center;transition:background .6s}
 .ring[data-mode=overdose]{background:radial-gradient(closest-side,rgba(255,149,0,.14),rgba(255,149,0,0) 72%)}
 .ring[data-mode=sober]{background:radial-gradient(closest-side,rgba(0,0,0,.035),rgba(0,0,0,0) 72%)}
-.glyph{width:300px;height:300px}
+.glyph{width:280px;height:280px}
 .glyph svg{width:100%;height:100%}
 .syr .liq{transition:width .9s cubic-bezier(.2,.8,.2,1),fill .6s}
 .syr .ink{transition:stroke .6s,fill .6s}
@@ -341,33 +345,50 @@ h3{font-size:21px;line-height:1.2;letter-spacing:-.02em}
 }
 
 /* Menu bar band */
-.band{background:var(--alt);padding:100px 0 0;text-align:center;overflow:hidden}
-.band-head{padding:0 22px}
-.wall{position:relative;margin:56px auto 0;max-width:1200px;height:470px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;
+.band{background:var(--alt);padding:100px 22px 110px;text-align:center;overflow:hidden}
+.wall{position:relative;margin:56px auto 0;max-width:1080px;height:350px;border-radius:var(--radius);overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.12);
   background:
-   radial-gradient(120% 90% at 15% 110%,#ff8a3d 0,rgba(255,138,61,0) 55%),
-   radial-gradient(90% 80% at 95% 100%,#ff5e7e 0,rgba(255,94,126,0) 60%),
-   radial-gradient(110% 120% at 70% -20%,#3a7bd5 0,rgba(58,123,213,0) 65%),
-   linear-gradient(160deg,#1c2b5a 0%,#5a3a7a 45%,#d9667a 80%,#ffb36b 100%)}
+   radial-gradient(80% 70% at 50% 120%,rgba(120,170,255,.55),rgba(120,170,255,0) 70%),
+   radial-gradient(60% 60% at 10% 0%,rgba(80,120,200,.35),rgba(80,120,200,0) 70%),
+   linear-gradient(180deg,#0b1530 0%,#14284d 50%,#24497e 100%)}
 .menubar{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;color:#fff;font-size:13px;letter-spacing:-.01em;
-  background:rgba(20,20,40,.28);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
+  background:rgba(255,255,255,.08);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
 .mb-l,.mb-r{display:flex;align-items:center;gap:18px}
 .mb-l b{font-weight:700}
 .mb-r .ic{width:16px;height:16px}
 .mb-batt .ic{width:22px;height:22px}
 @media (max-width:760px){.mb-l span{display:none}}
-.bar-item{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border-radius:5px;color:#fff;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+.bar-item{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border-radius:5px;color:#fff;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar-item svg{width:19px;height:19px}
 .bar-item b{font-weight:500}
 .menubar .bar-item.live,.desk-bar .bar-item.live{background:rgba(255,255,255,.2)}
-.zoom{position:absolute;inset:110px 40px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;align-items:start}
-.z{display:flex;flex-direction:column;align-items:center;gap:22px}
-.zi{height:120px;min-width:150px;padding:0 26px;display:grid;place-items:center;border-radius:30px;background:rgba(255,255,255,.14);
-  border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);box-shadow:0 20px 50px rgba(0,0,0,.18)}
-.zi .bar-item{transform:scale(3);transform-origin:center}
-.z p{margin:0;color:rgba(255,255,255,.86);font-size:15px;line-height:1.35;max-width:200px}
-.z p b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
-@media (max-width:900px){.wall{height:auto;padding-bottom:50px}.zoom{position:static;margin-top:60px;grid-template-columns:repeat(2,1fr);row-gap:50px;padding:0 20px}.zi .bar-item{transform:scale(2.4)}.zi{min-width:130px;height:100px}}
+.loupe{position:absolute;left:50%;top:100px;transform:translateX(-50%);display:flex;align-items:center;gap:36px;height:104px;padding:0 34px 0 18px;border-radius:26px;color:#fff;white-space:nowrap;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);
+  box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.bar-item.lg{height:76px;padding:0 20px 0 14px;gap:8px;border-radius:16px;font-size:36px;letter-spacing:-.01em}
+.bar-item.lg svg{width:52px;height:52px}
+.loupe .bar-item.lg.live{background:rgba(255,255,255,.2)}
+.lg-ic{width:38px;height:38px}
+.lg-batt .ic{width:56px;height:56px}
+.lg-clock{font-size:34px;font-weight:500;letter-spacing:-.01em}
+.wall-cap{position:absolute;left:0;right:0;bottom:36px;margin:0;color:rgba(255,255,255,.72);font-size:17px}
+@media (max-width:760px){
+  .wall{height:320px}
+  .loupe{top:96px;gap:24px;height:84px;padding:0 24px 0 12px}
+  .bar-item.lg{height:60px;font-size:28px}.bar-item.lg svg{width:40px;height:40px}
+  .lg-ic{width:30px;height:30px}.lg-batt .ic{width:44px;height:44px}.hide-s{display:none}
+  .wall-cap{bottom:30px;padding:0 20px;font-size:15px}
+}
+.states{max-width:1080px;margin:28px auto 0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.st{background:#fff;border-radius:22px;padding:22px 22px 26px;text-align:left}
+.st-bar{height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;
+  background:linear-gradient(180deg,#14284d,#24497e)}
+.bar-item.md{height:40px;padding:0 10px;gap:6px;font-size:22px}
+.bar-item.md svg{width:32px;height:32px}
+.st h3{font-size:19px}
+.st p{margin:6px 0 0;color:var(--muted);font-size:15px;line-height:1.4}
+@media (max-width:900px){.states{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.states{gap:12px}.st{padding:14px 14px 18px}.st-bar{height:52px;margin-bottom:14px}.bar-item.md{font-size:18px}.bar-item.md svg{width:26px;height:26px}.st h3{font-size:17px}.st p{font-size:14px}}
 
 /* Closer look */
 .closer,.feats,.agents{padding:120px 22px}

@@ -28,17 +28,17 @@ export function syringeSVG(fill, ink, liquid, lw) {
 /** Mode facts shown on the page. Colors are for the light hero; the menu bar uses white. */
 export const MODES = {
   sober: {
-    name: "Sober", fill: 0, ink: "#a1a1a6", liquid: "#a1a1a6",
+    name: "Sober", fill: 0, ink: "#aeaeb2", liquid: "#aeaeb2",
     mac: "Sleeps as usual", display: "Sleeps as usual", equiv: "pmset defaults",
     say: "Nothing held. Your Mac sleeps exactly as it always did.",
   },
   bump: {
-    name: "Bump", fill: 0.4, ink: "#1d1d1f", liquid: "#1d1d1f",
+    name: "Bump", fill: 0.4, ink: "#1d1d1f", liquid: "#0071e3",
     mac: "Stays awake", display: "May sleep", equiv: "caffeinate -i",
     say: "Downloads finish. Builds finish. The screen can rest.",
   },
   high: {
-    name: "High", fill: 1, ink: "#1d1d1f", liquid: "#1d1d1f",
+    name: "High", fill: 1, ink: "#1d1d1f", liquid: "#0071e3",
     mac: "Stays awake", display: "Stays on", equiv: "caffeinate -di",
     say: "Awake and bright. Perfect for dashboards and long reads.",
   },
