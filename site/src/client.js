@@ -107,5 +107,7 @@ function main(MODES, syringeSVG, barColors) {
   apply();
 }
 
+// Wrangler's bundler (esbuild keepNames) inserts __name(fn, "name") calls into these
+// function bodies; give the browser a no-op so the serialized source still runs.
 export const CLIENT_JS =
-  "(" + main.toString() + ")(" + JSON.stringify(MODES) + "," + syringeSVG.toString() + "," + barColors.toString() + ");\n";
+  "var __name = function (f) { return f; };\n(" + main.toString() + ")(" + JSON.stringify(MODES) + "," + syringeSVG.toString() + "," + barColors.toString() + ");\n";
